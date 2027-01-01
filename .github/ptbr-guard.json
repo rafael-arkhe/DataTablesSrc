@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1.0.0",
+  "htmlLangIgnoreGlobs": [
+    "examples/**/*.html",
+    "test/**/*.html",
+    "test-e2e/**/*.html"
+  ],
+  "docsLanguageIgnoreGlobs": [
+    "Contributing.md",
+    "Readme.md",
+    "examples/**/*.md",
+    "test/**/*.md",
+    "test-e2e/**/*.md"
+  ]
+}

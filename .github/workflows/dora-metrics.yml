@@ -1,0 +1,25 @@
+name: DORA Metrics
+
+on:
+  push:
+    branches:
+      - master
+  schedule:
+    - cron: "0 7 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: caller-dora-metrics-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  dora-metrics:
+    name: Collect DORA Metrics (DataTablesSrc)
+    uses: rafael-arkhe/arkhe/.github/workflows/reusable-dora-metrics.yml@1e69dabd6dfc628dfb9155d1092807f5423ef6bb
+    with:
+      repositories: rafael-arkhe/DataTablesSrc
+      hub_ref: 1e69dabd6dfc628dfb9155d1092807f5423ef6bb
+      artifact_name: dora-report-datatables-src.v1
