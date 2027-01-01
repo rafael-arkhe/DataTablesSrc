@@ -1,0 +1,29 @@
+name: Guardrail Audit
+
+on:
+  pull_request:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+concurrency:
+  group: caller-guardrail-audit-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  guardrail-audit:
+    name: Guardrail Hub Audit (DataTablesSrc)
+    uses: rafael-arkhe/arkhe/.github/workflows/reusable-guardrail-audit.yml@1e69dabd6dfc628dfb9155d1092807f5423ef6bb
+    with:
+      hub_ref: 1e69dabd6dfc628dfb9155d1092807f5423ef6bb
+      validate_precommit: true
+      enforce_sha_pins: true
+      validate_agents_jobs: true
+      validate_pr_template: true
+      validate_toml: false
+      validate_cargo_metadata: false
+      artifact_name: guardrail-audit-report-datatables-src
