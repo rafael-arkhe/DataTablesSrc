@@ -25,7 +25,7 @@ permissions:
 jobs:
   supply-chain-guard:
     name: CI Supply Chain Audit
-    uses: rafael-arkhe/arkhe/.github/workflows/reusable-ci-supply-chain-guard.yml@1e69dabd6dfc628dfb9155d1092807f5423ef6bb
+    uses: rafael-arkhe/arkhe/.github/workflows/reusable-ci-supply-chain-guard.yml@7055407fd95a4a1cdb5cdb57a95dee659aa9b204
     with:
-      guard_ref: 1e69dabd6dfc628dfb9155d1092807f5423ef6bb
+      guard_ref: 7055407fd95a4a1cdb5cdb57a95dee659aa9b204
       artifact_name: ci-supply-chain-report-datatablessrc
