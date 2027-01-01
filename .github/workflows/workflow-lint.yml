@@ -1,0 +1,29 @@
+name: Workflow Lint
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/**"
+      - ".github/dependabot.yml"
+  push:
+    branches:
+      - master
+    paths:
+      - ".github/workflows/**"
+      - ".github/dependabot.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: caller-workflow-lint-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  workflow-lint:
+    name: Validate GitHub Actions Workflows
+    uses: rafael-arkhe/arkhe/.github/workflows/reusable-workflow-guard.yml@1e69dabd6dfc628dfb9155d1092807f5423ef6bb
+    with:
+      tools_ref: 1e69dabd6dfc628dfb9155d1092807f5423ef6bb
+      artifact_name: workflow-lint-report-datatablessrc

@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: TypeScript Check, Build & Karma Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+
+      - name: Install dependencies
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund --no-package-lock
+
+      - name: TypeScript typecheck
+        run: |
+          set -euo pipefail
+          npx tsc --noEmit
+
+      - name: Build DataTables (debug)
+        run: |
+          set -euo pipefail
+          npm run build-debug
+
+      - name: Run Karma unit tests (ChromeHeadless)
+        run: |
+          set -euo pipefail
+          CHROME_BIN="${CHROME_BIN:-$(command -v google-chrome || command -v chromium-browser || command -v chromium)}"
+          export CHROME_BIN
+          for suite in \
+            "test/util/*.js" \
+            "test/dom/*.js" \
+            "test/jquery/*.js" \
+            "test/nonjQuery/*.js" \
+            "test/events/*.js" \
+            "test/functional/**/*.js"; do
+            echo "Running Karma suite: ${suite}"
+            DT_TESTFILE="${suite}" ./node_modules/karma/bin/karma start test/karma.conf.js \
+              --single-run \
+              --browsers Chrome-headless \
+              --reporters dots
+          done
