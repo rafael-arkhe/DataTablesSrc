@@ -1,0 +1,23 @@
+name: Guarda do Registro Arquitetural Canônico
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: caller-architecture-registry-guard-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  canonical-registry-guard:
+    name: Validar registro arquitetural canônico (reutilizável)
+    uses: rafael-arkhe/arkhe-chain/.github/workflows/reusable-architecture-guard.yml@79a5a0986606419e0340a8fd0e03a363199d2aa6 # canonical-registry-guard
+    with:
+      repo: rafael-arkhe/DataTablesSrc
+      registry_ref: 79a5a0986606419e0340a8fd0e03a363199d2aa6
