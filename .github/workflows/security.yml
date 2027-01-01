@@ -1,0 +1,79 @@
+name: Security & AppSec XSS Gate
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: caller-security-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  trivy-scan:
+    name: Trivy AppSec & Secret Scan (fail-closed)
+    uses: rafael-arkhe/arkhe/.github/workflows/reusable-trivy-scan.yml@1e69dabd6dfc628dfb9155d1092807f5423ef6bb
+    permissions:
+      contents: read
+    with:
+      scan_type: fs
+      scan_ref: .
+      scanners: vuln,secret,misconfig
+      severity: HIGH,CRITICAL
+      exit_code: "1"
+      skip_dirs: target,node_modules,.venv,venv,vendor,dist,site,built
+      format: table
+      ignore_unfixed: true
+
+  npm-audit:
+    name: NPM Production Dependency Audit (fail-closed)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+
+      - name: Run npm production audit
+        shell: bash
+        run: bash scripts/ci/run_xss_security_gate.sh --mode audit
+
+  xss-regression:
+    name: DataTables XSS & DOM Regression Gate (fail-closed)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+
+      - name: Install dependencies (ignore lifecycle scripts)
+        shell: bash
+        run: npm install --ignore-scripts --no-audit
+
+      - name: Run XSS/DOM regression test suites
+        shell: bash
+        run: bash scripts/ci/run_xss_security_gate.sh --mode xss
