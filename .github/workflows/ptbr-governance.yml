@@ -1,0 +1,24 @@
+name: pt-BR Governance
+
+on:
+  pull_request:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+concurrency:
+  group: caller-ptbr-governance-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  ptbr-guard:
+    name: pt-BR Governance & i18n Audit
+    uses: rafael-arkhe/arkhe/.github/workflows/reusable-ptbr-guard.yml@1e69dabd6dfc628dfb9155d1092807f5423ef6bb
+    with:
+      glossary_ref: 1e69dabd6dfc628dfb9155d1092807f5423ef6bb
+      config_path: .github/ptbr-guard.json
+      artifact_name: ptbr-governance-report-datatables-src
