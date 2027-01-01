@@ -1,0 +1,31 @@
+name: CI Supply Chain Guard
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/**"
+      - ".github/actions/**"
+      - "package.json"
+  push:
+    branches:
+      - master
+    paths:
+      - ".github/workflows/**"
+      - ".github/actions/**"
+      - "package.json"
+  workflow_dispatch:
+
+concurrency:
+  group: caller-ci-supply-chain-guard-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  supply-chain-guard:
+    name: CI Supply Chain Audit
+    uses: rafael-arkhe/arkhe/.github/workflows/reusable-ci-supply-chain-guard.yml@1e69dabd6dfc628dfb9155d1092807f5423ef6bb
+    with:
+      guard_ref: 1e69dabd6dfc628dfb9155d1092807f5423ef6bb
+      artifact_name: ci-supply-chain-report-datatablessrc

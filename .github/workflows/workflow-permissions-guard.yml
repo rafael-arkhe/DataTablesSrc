@@ -1,0 +1,27 @@
+name: Workflow Permissions Guard
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/**"
+  push:
+    branches:
+      - master
+    paths:
+      - ".github/workflows/**"
+  workflow_dispatch:
+
+concurrency:
+  group: caller-workflow-permissions-guard-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  workflow-permissions-guard:
+    name: Workflow Permissions Least-Privilege Audit
+    uses: rafael-arkhe/arkhe/.github/workflows/reusable-workflow-permissions-guard.yml@1e69dabd6dfc628dfb9155d1092807f5423ef6bb
+    with:
+      tools_ref: 1e69dabd6dfc628dfb9155d1092807f5423ef6bb
+      artifact_name: workflow-permissions-report-datatablessrc
